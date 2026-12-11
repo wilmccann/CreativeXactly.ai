@@ -16,6 +16,12 @@ Keep it under 150 words. You advise only: a person makes the final decision in t
 
 export class OasisError extends Error {}
 
+/** Strips the spaces, line breaks and quotes that often come along when a key is pasted. */
+export function cleanKey(raw: string | undefined): string | undefined {
+  const key = raw?.trim().replace(/^(["'`])(.*)\1$/s, "$2").trim();
+  return key || undefined;
+}
+
 export async function oasis(key: string, method: string, path: string, body?: unknown): Promise<any> {
   const res = await fetch(`${BASE}${path}`, {
     method,
@@ -25,7 +31,11 @@ export async function oasis(key: string, method: string, path: string, body?: un
   });
   if (res.ok) return res.status === 204 ? null : await res.json();
   console.error(`[oasis] ${method} ${path} -> ${res.status}`, (await res.text()).slice(0, 500));
-  if (res.status === 401) throw new OasisError("Oasis rejected the API key. Check the OASIS_API_KEY secret.");
+  if (res.status === 401) {
+    // Shape only, never the key: helps spot a truncated or mangled paste.
+    console.error(`[oasis] key shape: ${key.length} chars, inner whitespace: ${/\s/.test(key)}, non-ASCII: ${/[^\x21-\x7e]/.test(key)}`);
+    throw new OasisError("Oasis rejected the API key. Create a new key in Oasis (Settings → API) and paste the whole key into the OASIS_API_KEY secret.");
+  }
   if (res.status === 404) throw new OasisError("Oasis can't find that room or teammate. Connect Oasis again.");
   throw new OasisError(`Oasis returned an error (${res.status}). Try again.`);
 }

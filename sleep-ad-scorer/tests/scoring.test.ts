@@ -157,7 +157,14 @@ describe("buildResult and parseInput", () => {
 });
 
 describe("Oasis messages", async () => {
-  const { repliesFor, reviewMessage } = await import("../base44/shared/oasis.ts");
+  const { cleanKey, repliesFor, reviewMessage } = await import("../base44/shared/oasis.ts");
+  it("cleans pasted keys", () => {
+    expect(cleanKey("  abc123\n")).toBe("abc123");
+    expect(cleanKey('"abc123"')).toBe("abc123");
+    expect(cleanKey(" ' abc123 ' ")).toBe("abc123");
+    expect(cleanKey("  ")).toBeUndefined();
+    expect(cleanKey(undefined)).toBeUndefined();
+  });
   it("keeps only the messages about one creative", () => {
     const msgs = [
       { id: "root", content: "SLP-AAAAA: please review", sent_at: "1" },

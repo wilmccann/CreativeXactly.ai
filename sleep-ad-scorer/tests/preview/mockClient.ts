@@ -22,7 +22,7 @@ const functions: Record<string, (b: any) => any> = {
   },
   oasisSetup(b) { if (b.connect) connected = true; return { hasKey: true, connected, isAdmin: true, teammate: "Sleep Ad Reviewer", room: "Sleep ad reviews" }; },
   oasisSend(b) { return { record: save(rows.find((r) => r.id === b.id), { oasis_message_id: "m", review_status: "In review" }) }; },
-  oasisReplies(b) { const r = rows.find((x) => x.id === b.id); return { replies: [{ id: "1", from: "Sleep Ad Reviewer", isTeammate: true, content: `${r.ref}: Change. (Simulated reply for the local preview.)`, sentAt: "" }] }; },
+  oasisReplies(b) { const r = rows.find((x) => x.id === b.id); return { thinking: false, replies: [{ id: "1", from: "Sleep Ad Reviewer", isTeammate: true, content: `${r.ref}: Change. (Simulated reply for the local preview.)`, sentAt: "" }] }; },
   recordDecision(b) { return { record: save(rows.find((r) => r.id === b.id), { review_status: b.decision, decision_note: b.note, decided_by: "Preview" }), postedToOasis: true }; },
 };
 export const base44: any = {

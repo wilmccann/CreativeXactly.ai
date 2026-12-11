@@ -1,6 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk";
 import { secrets } from "base44:runtime";
-import { oasis, OasisError, ROOM_NAME, TEAMMATE_NAME, TEAMMATE_PROMPT } from "../../shared/oasis.ts";
+import { cleanKey, oasis, OasisError, ROOM_NAME, TEAMMATE_NAME, TEAMMATE_PROMPT } from "../../shared/oasis.ts";
 
 // GET-style status check with {}; pass {connect: true} (admins only) to create
 // or reuse the reviewer teammate and the review room.
@@ -10,7 +10,7 @@ export default async function (req: Request): Promise<Response> {
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
 
   const { connect } = await req.json().catch(() => ({}));
-  const key = secrets.get("OASIS_API_KEY");
+  const key = cleanKey(secrets.get("OASIS_API_KEY"));
   const [existing] = await base44.asServiceRole.entities.OasisConfig.list();
   const status = { hasKey: Boolean(key), connected: Boolean(key && existing), isAdmin: user.role === "admin", teammate: TEAMMATE_NAME, room: ROOM_NAME };
   if (!connect) return Response.json(status);

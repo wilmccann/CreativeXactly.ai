@@ -1,6 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk";
 import { secrets } from "base44:runtime";
-import { oasis } from "../../shared/oasis.ts";
+import { cleanKey, oasis } from "../../shared/oasis.ts";
 
 const DECISIONS = ["Approved", "Changes requested", "Rejected"];
 
@@ -23,7 +23,7 @@ export default async function (req: Request): Promise<Response> {
 
   // Tell the Oasis room too. The decision stands even if this fails.
   let postedToOasis = false;
-  const key = secrets.get("OASIS_API_KEY");
+  const key = cleanKey(secrets.get("OASIS_API_KEY"));
   if (key && rec.oasis_message_id) {
     postedToOasis = await oasis(key, "POST", `/rooms/${rec.oasis_room_id}/messages`, {
       content: `${rec.ref}: ${decision} by ${decidedBy}.${cleanNote ? ` Note: ${cleanNote}` : ""}`,

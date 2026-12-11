@@ -1,6 +1,6 @@
 import { createClientFromRequest } from "npm:@base44/sdk";
 import { secrets } from "base44:runtime";
-import { oasis, OasisError, reviewMessage } from "../../shared/oasis.ts";
+import { cleanKey, oasis, OasisError, reviewMessage } from "../../shared/oasis.ts";
 import { findProduct } from "../../shared/scoring.ts";
 
 export default async function (req: Request): Promise<Response> {
@@ -14,7 +14,7 @@ export default async function (req: Request): Promise<Response> {
   if (!rec) return Response.json({ error: "That creative can't be found." }, { status: 404 });
   if (rec.oasis_message_id) return Response.json({ record: rec });
 
-  const key = secrets.get("OASIS_API_KEY");
+  const key = cleanKey(secrets.get("OASIS_API_KEY"));
   const [config] = await db.OasisConfig.list();
   if (!key || !config) return Response.json({ error: "Connect Oasis first." }, { status: 400 });
   const product = findProduct(rec.metadata.productTypeId);

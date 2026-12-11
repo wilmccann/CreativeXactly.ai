@@ -48,7 +48,7 @@ export const score = (imageUrl: string, context: AdvertiserContext, metadata: Sl
 export const oasisStatus = () => invoke<OasisStatus>("oasisSetup", {});
 export const oasisConnect = () => invoke<OasisStatus>("oasisSetup", { connect: true });
 export const oasisSend = (id: string) => invoke<{ record: CreativeRecord }>("oasisSend", { id }).then((r) => r.record);
-export const oasisReplies = (id: string) => invoke<{ replies: OasisReply[] }>("oasisReplies", { id }).then((r) => r.replies);
+export const oasisReplies = (id: string) => invoke<{ replies: OasisReply[]; thinking: boolean }>("oasisReplies", { id });
 export const decide = (id: string, decision: ReviewStatus, note: string) =>
   invoke<{ record: CreativeRecord; postedToOasis: boolean }>("recordDecision", { id, decision, note }).then((r) => r.record);
 export const history = () => (base44.entities as any).CreativeScore.list("-created_date", 100) as Promise<CreativeRecord[]>;

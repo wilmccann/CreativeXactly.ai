@@ -6,6 +6,7 @@ import { Alert, Badge, Field, Section } from "./ui";
 export default function OasisPanel({ record, onChange }: { record: CreativeRecord; onChange: (r: CreativeRecord) => void }) {
   const [status, setStatus] = useState<OasisStatus | null>(null);
   const [replies, setReplies] = useState<OasisReply[]>([]);
+  const [thinking, setThinking] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -17,7 +18,11 @@ export default function OasisPanel({ record, onChange }: { record: CreativeRecor
   };
   useEffect(() => { oasisStatus().then(setStatus).catch((e) => setError(e.message)); }, []);
 
-  const refresh = useCallback(async () => setReplies(await oasisReplies(record.id)), [record.id]);
+  const refresh = useCallback(async () => {
+    const r = await oasisReplies(record.id);
+    setReplies(r.replies);
+    setThinking(r.thinking);
+  }, [record.id]);
   useEffect(() => {
     setReplies([]);
     if (!sent) return;
@@ -49,13 +54,14 @@ export default function OasisPanel({ record, onChange }: { record: CreativeRecor
 
       {sent && (
         <div className="space-y-3" aria-live="polite">
-          {replies.length === 0 && <p className="text-sm text-slate-500">Sent as {record.ref}. Waiting for a reply…</p>}
+          {replies.length === 0 && !thinking && <p className="text-sm text-slate-500">Sent as {record.ref}. Waiting for a reply…</p>}
           {replies.map((r) => (
             <div key={r.id} className={`rounded-lg p-3 text-sm ${r.isTeammate ? "bg-night-50 border border-night-100" : "bg-slate-100"}`}>
               <p className="text-xs font-medium text-slate-500 mb-1">{r.from}</p>
               <p className="whitespace-pre-wrap break-words">{r.content}</p>
             </div>
           ))}
+          {thinking && <p className="text-sm text-slate-500">{status?.teammate ?? "The teammate"} is writing…</p>}
         </div>
       )}
 
