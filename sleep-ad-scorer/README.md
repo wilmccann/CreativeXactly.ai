@@ -2,6 +2,8 @@
 
 Scores TikTok creative for sleep-health products and checks the claims before anything runs. Built on Base44, with team review in Oasis. Based on the Creative Suitability Scorer prototype.
 
+For the full design, see the [architecture overview](../architecture_overview.md).
+
 ## How it works
 
 1. Upload an image, paste the caption or transcript, and choose one of 26 sleep product types.
