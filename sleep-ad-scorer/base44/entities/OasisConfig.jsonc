@@ -1,0 +1,13 @@
+{
+  "name": "OasisConfig",
+  "type": "object",
+  "title": "Oasis connection",
+  "description": "Which Oasis room and teammate review creatives. Holds IDs only; the API key is an app secret.",
+  "properties": {
+    "org_id": { "type": "string" },
+    "agent_id": { "type": "string" },
+    "room_id": { "type": "string" }
+  },
+  "required": ["org_id", "agent_id", "room_id"],
+  "rls": { "create": false, "read": false, "update": false, "delete": false }
+}

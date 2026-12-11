@@ -1,0 +1,39 @@
+{
+  "name": "CreativeScore",
+  "type": "object",
+  "title": "Creative score",
+  "description": "One scored ad creative: its sleep-product details, scores, compliance findings and review status.",
+  "properties": {
+    "ref": { "type": "string", "description": "Short ID used in the app and in Oasis, e.g. SLP-7F3K" },
+    "image_url": { "type": "string" },
+    "advertiser_name": { "type": "string" },
+    "product_type": { "type": "string" },
+    "condition": { "type": "string" },
+    "sleep_domain": { "type": "string" },
+    "regulatory_bucket": { "type": "string" },
+    "baseline_risk": { "type": "string" },
+    "context": { "type": "object", "properties": {} },
+    "metadata": { "type": "object", "properties": {} },
+    "result": { "type": "object", "properties": {} },
+    "creative_score": { "type": "number" },
+    "compliance_score": { "type": "number" },
+    "compliance_verdict": { "type": "string" },
+    "recommendation": { "type": "string" },
+    "scored_by": { "type": "string" },
+    "review_status": { "type": "string", "enum": ["Not sent", "In review", "Approved", "Changes requested", "Rejected"], "default": "Not sent" },
+    "decision_note": { "type": "string" },
+    "decided_by": { "type": "string" },
+    "decided_at": { "type": "string", "format": "date-time" },
+    "oasis_room_id": { "type": "string" },
+    "oasis_message_id": { "type": "string" },
+    "oasis_sent_at": { "type": "string" }
+  },
+  "required": ["ref", "image_url", "advertiser_name", "product_type"],
+  // Only backend functions (service role) write. Signed-in people can read.
+  "rls": {
+    "create": false,
+    "read": { "$or": [{ "user_condition": { "role": "admin" } }, { "user_condition": { "role": "user" } }] },
+    "update": false,
+    "delete": false
+  }
+}

@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"preview-mock","runtimeExecutable":"npm","runtimeArgs":["--prefix","sleep-ad-scorer","run","preview:mock"],"port":5199}]}

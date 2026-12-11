@@ -1,0 +1,12 @@
+{
+  "name": "Sleep Ad Scorer",
+  "description": "Scores TikTok creative for sleep-health products and checks the claims before anything runs.",
+  // Private until the team decides who should see it.
+  "visibility": "private",
+  "site": {
+    "installCommand": "npm install",
+    "buildCommand": "npm run build",
+    "serveCommand": "npm run dev",
+    "outputDirectory": "./dist"
+  }
+}
