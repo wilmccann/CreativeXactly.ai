@@ -19,7 +19,44 @@ The design follows one rule: **code decides, AI advises, a person approves.**
 
 ## How the parts connect
 
-&#91;embedded content: System diagram · Base44 parts and the Oasis workspace\]
+```mermaid
+flowchart TB
+  user["Person in a browser"]
+
+  subgraph base44["Base44"]
+    site["Site hosting and sign-in<br/>React pages"]
+    storage["File storage<br/>uploaded images"]
+    subgraph fns["Backend functions"]
+      score["scoreCreative"]
+      oasisFns["oasisSetup · oasisSend<br/>oasisReplies · recordDecision"]
+    end
+    shared["Shared rules<br/>base44/shared/"]
+    ai["AI: InvokeLLM<br/>Claude Sonnet 5"]
+    db[("Entities<br/>CreativeScore · OasisConfig")]
+    secret["Secret<br/>OASIS_API_KEY"]
+  end
+
+  subgraph oasis["Oasis workspace"]
+    api["REST API"]
+    room["Room: Sleep ad reviews"]
+    mate["Teammate: Sleep Ad Reviewer"]
+  end
+
+  user --> site
+  site -->|"upload image"| storage
+  site -->|"score an ad"| score
+  site -->|"connect, send, read, decide"| oasisFns
+  score --> ai
+  score --> shared
+  score --> db
+  oasisFns --> db
+  oasisFns -.->|"read at run time"| secret
+  oasisFns -->|"X-API-Key"| api
+  api --> room
+  room <--> mate
+  ai -.->|"opens image link"| storage
+  mate -.->|"opens image link"| storage
+```
 
 The browser only ever calls Base44. The backend functions do the rest: they call the AI, apply the shared rules, save records and, with the stored key, reach Oasis.
 
@@ -117,7 +154,28 @@ The app talks to Oasis only through its REST API (`https://api.joinoasis.com/api
 
 A review goes from score to decision in five steps. Oasis gives a second opinion in step 3; the decision is always a person's, in step 5.
 
-&#91;embedded content: Review flow · who acts at each step\]
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant App as Sleep Ad Scorer (Base44)
+  participant Room as Oasis room
+  participant Mate as Sleep Ad Reviewer
+
+  P->>App: 1. Score an ad
+  Note over App: Review status: Not sent
+  P->>App: 2. Send to Oasis for review
+  App->>Room: Post the request and @-mention the teammate
+  Note over App: Review status: In review
+  Room->>Mate: The mention wakes the teammate
+  Mate->>Room: 3. "Reviewing SLP-… now", then the review, in a thread
+  loop 4. Every 5 seconds, for up to 10 minutes
+    App->>Room: Read the thread replies
+  end
+  App-->>P: Show the teammate's review
+  P->>App: 5. Approve, request changes or reject
+  App->>Room: Post the decision in the thread
+  Note over App: Review status: Approved, Changes requested or Rejected
+```
 
 1. **Score.** Someone scores an ad. Its review status starts as "Not sent".
 2. **Send.** On the result page, they click **Send to Oasis for review**. The request appears in the Sleep ad reviews room and the status becomes "In review".
