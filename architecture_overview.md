@@ -226,7 +226,7 @@ Oasis lists Slack, WhatsApp and iMessage under its Pro plan. This app doesn't se
 | Some spreadsheet entries say "(verify)" | A few FDA product codes and regulations are unconfirmed | Check them before relying on them |
 | Replies are checked for 10 minutes | A slower reply won't appear until the page is reloaded | Reload the result page |
 | Posts appear under the key creator's name | Every request looks as if one person sent it | Create the key from a shared team account |
-| Usage costs | Each score uses Base44 credits; each review uses Oasis agent time | Watch both during the demo |
+| Usage costs | Each score uses Base44 credits; each review uses Oasis agent time | Watch both during the demo. Estimates by month and usage are in the [README](README.md#expected-costs). |
 
 ## Where things live in the code
 
